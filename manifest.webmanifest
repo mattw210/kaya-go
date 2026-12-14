@@ -1,0 +1,23 @@
+{
+  "name": "Kaya Go — Cờ Vây Cổ Điển",
+  "short_name": "Kaya Go",
+  "description": "Game Cờ Vây offline giao diện gỗ Nhật Bản với 7 bài học tương tác, AI tùy chỉnh 10 cấp độ và chế độ 2 người chơi.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#101216",
+  "theme_color": "#101216",
+  "icons": [
+    {
+      "src": "icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

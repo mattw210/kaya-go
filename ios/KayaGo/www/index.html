@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kaya Go" />
+  <meta name="theme-color" content="#101216" />
+  <title>Kaya Go — Cờ Vây Cổ Điển & Học Chơi Tương Tác</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-ui-theme="dark">
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="logo-stone logo-black"></span>
+          <span class="logo-stone logo-white"></span>
+        </div>
+        <div class="brand-text">
+          <h1>Kaya Go</h1>
+          <span>Cờ Vây · Baduk · Weiqi</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button id="tab-play" class="nav-tab active" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+          <span>Chơi Cờ</span>
+        </button>
+        <button id="tab-tutorial" class="nav-tab" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Học Cờ Vây</span>
+          <span id="tutorial-progress-badge" class="pill-badge">0/7</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="theme-switcher" title="Đổi giao diện bàn cờ">
+          <button class="theme-dot active" data-board-theme="kaya" title="Gỗ Kaya Cổ Điển"></button>
+          <button class="theme-dot" data-board-theme="jade" title="Ngọc Bích Đêm"></button>
+          <button class="theme-dot" data-board-theme="hinoki" title="Gỗ Hinoki Sáng"></button>
+        </div>
+        <button id="btn-quick-rules" class="icon-btn" title="Tra cứu luật nhanh">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+        <button id="btn-sound" class="icon-btn active" title="Bật/Tắt âm thanh">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN VIEW 1: GAME ARENA -->
+    <main id="view-play" class="main-view active">
+      <section class="board-stage">
+        <!-- Floating Status Banner -->
+        <div id="status-banner" class="status-banner">
+          <div class="status-left">
+            <span id="status-stone-indicator" class="mini-stone black"></span>
+            <span id="status-text">Lượt quân Đen đi trước</span>
+          </div>
+          <div id="ai-thinking-badge" class="thinking-badge hidden">
+            <span class="spinner"></span>
+            <span>Máy đang tính...</span>
+          </div>
+          <div id="move-counter-badge" class="move-counter">Nước 0</div>
+        </div>
+
+        <!-- Goban Canvas Frame -->
+        <div class="board-wrapper">
+          <div class="board-glow"></div>
+          <div id="game-board-container" class="board-container">
+            <canvas id="go-canvas"></canvas>
+          </div>
+          <!-- Toast Notification overlay inside board stage -->
+          <div id="board-toast" class="board-toast hidden"></div>
+        </div>
+
+        <!-- Normal Gameplay Action Dock -->
+        <div id="action-dock-play" class="action-dock">
+          <button id="btn-undo" class="action-btn" title="Đi lại nước vừa rồi">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span>Đi lại</span>
+          </button>
+          <button id="btn-pass" class="action-btn" title="Bỏ lượt (2 lần liên tiếp để tính điểm)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            <span>Bỏ lượt</span>
+          </button>
+          <button id="btn-hint" class="action-btn accent" title="Nhờ AI gợi ý nước đi tốt nhất kèm giải thích">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+            <span>Gợi ý</span>
+          </button>
+          <button id="btn-resign" class="action-btn danger" title="Đầu hàng ván này">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            <span>Đầu hàng</span>
+          </button>
+          <button id="btn-new-game" class="action-btn primary" title="Bắt đầu ván mới">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span>Ván mới</span>
+          </button>
+        </div>
+
+        <!-- Scoring Phase Action Dock -->
+        <div id="action-dock-scoring" class="action-dock scoring-dock hidden">
+          <div class="scoring-tip">Click vào quân chết trên bàn để đánh dấu (×), sau đó chốt điểm:</div>
+          <div class="scoring-buttons">
+            <button id="btn-resume-from-scoring" class="action-btn">Tiếp tục chơi</button>
+            <button id="btn-confirm-score" class="action-btn primary">Chốt điểm & Kết thúc</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Studio Control Panel -->
+      <aside class="sidebar">
+        <!-- Players Card -->
+        <div class="panel players-panel">
+          <div id="card-black" class="player-card active">
+            <div class="player-avatar">
+              <span class="stone-badge black"></span>
+            </div>
+            <div class="player-info">
+              <div class="player-name-row">
+                <span id="name-black" class="player-name">Bạn (Đen)</span>
+                <span class="turn-dot"></span>
+              </div>
+              <div class="player-meta">
+                <span>Ăn quân: <strong id="cap-black">0</strong></span>
+                <span id="live-score-black" class="score-chip hidden">0đ</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="card-white" class="player-card">
+            <div class="player-avatar">
+              <span class="stone-badge white"></span>
+            </div>
+            <div class="player-info">
+              <div class="player-name-row">
+                <span id="name-white" class="player-name">Máy · Mức 5</span>
+                <span class="turn-dot"></span>
+              </div>
+              <div class="player-meta">
+                <span>Ăn quân: <strong id="cap-white">0</strong></span>
+                <span class="komi-chip">Komi +<span id="komi-display">6.5</span></span>
+                <span id="live-score-white" class="score-chip hidden">0đ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode & Customizable Difficulty Panel -->
+        <div class="panel config-panel">
+          <div class="panel-header">
+            <h2>Chế độ & Độ khó</h2>
+            <span id="mode-tag" class="subtle-tag">Đấu với Máy</span>
+          </div>
+
+          <!-- Game Mode -->
+          <div class="control-group">
+            <label>Chế độ chơi</label>
+            <div class="segmented-control">
+              <button class="seg-btn active" data-mode="pvai">Đấu với Máy</button>
+              <button class="seg-btn" data-mode="pvp">2 Người (1 máy)</button>
+            </div>
+          </div>
+
+          <!-- Board Size -->
+          <div class="control-group">
+            <label>Kích thước bàn cờ</label>
+            <div class="segmented-control triple">
+              <button class="seg-btn active" data-size="9">9×9 <small>Nhanh</small></button>
+              <button class="seg-btn" data-size="13">13×13 <small>Vừa</small></button>
+              <button class="seg-btn" data-size="19">19×19 <small>Chuẩn</small></button>
+            </div>
+          </div>
+
+          <!-- AI Specific Settings -->
+          <div id="ai-settings-block">
+            <div class="control-group">
+              <label>Quân của bạn</label>
+              <div class="segmented-control">
+                <button class="seg-btn active" data-human-color="1">● Đen (Đi trước)</button>
+                <button class="seg-btn" data-human-color="2">○ Trắng (Đi sau)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="slider-difficulty">Độ khó AI tùy chỉnh</label>
+                <span id="difficulty-readout" class="gold-readout">Mức 5 · Trung bình (9 Kyu)</span>
+              </div>
+              <input type="range" id="slider-difficulty" min="1" max="10" value="5" step="1" />
+              <div class="preset-pills">
+                <button class="preset-pill" data-level="1">Tập sự (1)</button>
+                <button class="preset-pill" data-level="3">Dễ (3)</button>
+                <button class="preset-pill active" data-level="5">Vừa (5)</button>
+                <button class="preset-pill" data-level="8">Khó (8)</button>
+                <button class="preset-pill" data-level="10">Đại sư (10)</button>
+              </div>
+            </div>
+
+            <!-- Collapsible Advanced AI Customization -->
+            <details class="advanced-details">
+              <summary>Tùy chỉnh AI nâng cao (Phong cách, Thời gian, Komi)</summary>
+              <div class="advanced-body">
+                <div class="control-group">
+                  <label>Phong cách chơi của Máy</label>
+                  <div class="segmented-control triple small">
+                    <button class="seg-btn active" data-style="balanced">Cân bằng</button>
+                    <button class="seg-btn" data-style="aggressive">Tấn công</button>
+                    <button class="seg-btn" data-style="territorial">Vây đất</button>
+                  </div>
+                </div>
+
+                <div class="control-group">
+                  <div class="label-row">
+                    <label for="slider-think-time">Thời gian Máy suy nghĩ</label>
+                    <span id="think-time-readout" class="subtle-readout">Tự động theo mức</span>
+                  </div>
+                  <input type="range" id="slider-think-time" min="0" max="3500" value="0" step="250" />
+                </div>
+
+                <div class="control-group">
+                  <label>Điểm bù Komi (cho Trắng)</label>
+                  <div class="segmented-control quad small">
+                    <button class="seg-btn" data-komi="0">0</button>
+                    <button class="seg-btn" data-komi="5.5">5.5</button>
+                    <button class="seg-btn active" data-komi="6.5">6.5</button>
+                    <button class="seg-btn" data-komi="7.5">7.5</button>
+                  </div>
+                </div>
+
+                <div class="control-group">
+                  <label class="toggle-row">
+                    <span>Máy tự đầu hàng khi thua sâu</span>
+                    <input type="checkbox" id="toggle-ai-resign" checked />
+                    <span class="switch"></span>
+                  </label>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <button id="btn-apply-new-game" class="full-primary-btn">
+            Bắt đầu ván mới theo cấu hình
+          </button>
+        </div>
+
+        <!-- Visual Assists Panel -->
+        <div class="panel assists-panel">
+          <div class="panel-header">
+            <h2>Hỗ trợ trực quan</h2>
+          </div>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span>Cảnh báo Atari (sắp bị ăn)</span>
+              <input type="checkbox" id="toggle-atari" checked />
+              <span class="switch"></span>
+            </label>
+            <label class="toggle-row">
+              <span>Hiện tọa độ bàn cờ (A–T)</span>
+              <input type="checkbox" id="toggle-coords" checked />
+              <span class="switch"></span>
+            </label>
+            <label class="toggle-row">
+              <span>Ước lượng lãnh thổ (Heatmap)</span>
+              <input type="checkbox" id="toggle-influence" />
+              <span class="switch"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Move Log -->
+        <div class="panel log-panel">
+          <div class="panel-header">
+            <h2>Nhật ký nước đi</h2>
+            <span id="log-count" class="subtle-tag">0 nước</span>
+          </div>
+          <div id="move-log" class="move-log">
+            <div class="log-empty">Đặt quân lên bàn cờ để bắt đầu ván đấu.</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- MAIN VIEW 2: INTERACTIVE TUTORIAL ACADEMY -->
+    <main id="view-tutorial" class="main-view">
+      <div class="tutorial-layout">
+        <!-- Left Interactive Board -->
+        <section class="tutorial-board-stage">
+          <div class="status-banner">
+            <div class="status-left">
+              <span class="mini-stone black"></span>
+              <span id="tut-board-header">Bàn cờ thực hành tương tác</span>
+            </div>
+            <span id="tut-step-badge" class="move-counter">Bài 1 / 7</span>
+          </div>
+
+          <div class="board-wrapper tutorial-board-wrapper">
+            <div class="board-glow"></div>
+            <div id="tut-board-container" class="board-container">
+              <canvas id="tut-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="action-dock">
+            <button id="btn-tut-reset" class="action-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Làm lại bài</span>
+            </button>
+            <button id="btn-tut-hint" class="action-btn accent">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+              <span>Xem gợi ý</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Lesson Content -->
+        <section class="tutorial-content-col">
+          <!-- Lesson Selector Pills -->
+          <div id="tut-lesson-dots" class="lesson-nav-strip"></div>
+
+          <div class="panel lesson-card">
+            <div class="lesson-header">
+              <span id="tut-lesson-num" class="gold-readout">Bài 1 / 7</span>
+              <h2 id="tut-title">Bàn cờ & Cách đặt quân</h2>
+              <p id="tut-subtitle" class="lesson-subtitle"></p>
+            </div>
+
+            <div id="tut-explanation" class="lesson-explanation"></div>
+
+            <div class="lesson-task-box">
+              <div class="task-label">Nhiệm vụ thực hành</div>
+              <p id="tut-task-text"></p>
+            </div>
+
+            <div id="tut-feedback" class="lesson-feedback hidden"></div>
+
+            <div class="lesson-footer">
+              <button id="btn-tut-prev" class="action-btn">← Bài trước</button>
+              <button id="btn-tut-next" class="action-btn primary">Bài tiếp theo →</button>
+              <button id="btn-tut-play-now" class="action-btn accent hidden">Vào đấu thực chiến! →</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Game Over / Score Summary Modal -->
+  <div id="modal-result" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-trophy">🏆</div>
+      <h2 id="result-title">Quân Đen Chiến Thắng!</h2>
+      <p id="result-subtitle" class="modal-subtitle"></p>
+
+      <div id="result-breakdown" class="score-breakdown hidden">
+        <div class="score-col black-col">
+          <div class="score-col-head"><span class="mini-stone black"></span> Quân Đen</div>
+          <div class="score-row"><span>Quân trên bàn</span><strong id="res-b-stones">0</strong></div>
+          <div class="score-row"><span>Lãnh thổ bao vây</span><strong id="res-b-terr">0</strong></div>
+          <div class="score-row"><span>Komi</span><strong>0</strong></div>
+          <div class="score-row total"><span>Tổng điểm</span><strong id="res-b-total">0</strong></div>
+        </div>
+        <div class="score-col white-col">
+          <div class="score-col-head"><span class="mini-stone white"></span> Quân Trắng</div>
+          <div class="score-row"><span>Quân trên bàn</span><strong id="res-w-stones">0</strong></div>
+          <div class="score-row"><span>Lãnh thổ bao vây</span><strong id="res-w-terr">0</strong></div>
+          <div class="score-row"><span>Komi</span><strong id="res-w-komi">+6.5</strong></div>
+          <div class="score-row total"><span>Tổng điểm</span><strong id="res-w-total">0</strong></div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-result-review" class="action-btn">Xem lại bàn cờ</button>
+        <button id="btn-result-rematch" class="action-btn primary">Chơi ván mới</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Rules Cheat-Sheet Modal -->
+  <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card rules-modal">
+      <div class="rules-modal-head">
+        <h2>Tra cứu nhanh Luật Cờ Vây</h2>
+        <button id="btn-close-rules" class="icon-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-item">
+          <h3>1. Cách đi quân</h3>
+          <p>Đặt quân vào <strong>giao điểm</strong> của đường kẻ. Đen đi trước. Quân đặt xuống không di chuyển.</p>
+        </div>
+        <div class="rule-item">
+          <h3>2. Khí & Ăn quân</h3>
+          <p>Các ô trống liền kề ngang/dọc là <strong>Khí</strong>. Lấp hết khí của nhóm quân đối phương để ăn chúng. Còn 1 khí gọi là <strong>Atari</strong>.</p>
+        </div>
+        <div class="rule-item">
+          <h3>3. Cấm Tự sát & Luật Ko</h3>
+          <p>Không được tự đặt vào chỗ 0 khí, trừ khi ăn được đối phương. <strong>Luật Ko</strong> cấm ăn đi ăn lại 1 quân ngay lập tức.</p>
+        </div>
+        <div class="rule-item">
+          <h3>4. Hai Mắt & Tính điểm</h3>
+          <p>Nhóm có <strong>2 Mắt thật</strong> là bất tử. Kết thúc khi cả 2 cùng <strong>Bỏ lượt</strong>. Điểm = Quân sống + Đất bao vây (+ Komi 6.5 cho Trắng).</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-goto-academy" class="action-btn accent">Mở Học viện Cờ Vây (7 bài thực hành)</button>
+        <button id="btn-close-rules-2" class="action-btn primary">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/tutorial.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

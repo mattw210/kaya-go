@@ -1,0 +1,28 @@
+name: KayaGo
+options:
+  bundleIdPrefix: com.kayago
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  KayaGo:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: KayaGo
+        excludes:
+          - "www/**"
+      - path: KayaGo/www
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kayago.covay
+        PRODUCT_NAME: KayaGo
+        INFOPLIST_FILE: KayaGo/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""

@@ -1,0 +1,58 @@
+name: Build iOS KayaGo IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync web game assets into iOS bundle
+        run: |
+          mkdir -p ios/KayaGo/www/css ios/KayaGo/www/js ios/KayaGo/www/icons
+          cp index.html favicon.ico manifest.webmanifest ios/KayaGo/www/
+          cp css/style.css ios/KayaGo/www/css/
+          cp js/*.js ios/KayaGo/www/js/
+          cp icons/*.png ios/KayaGo/www/icons/
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned iOS arm64 app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project KayaGo.xcodeproj \
+            -scheme KayaGo \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package KayaGo.ipa
+        working-directory: ios
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/KayaGo.app dist/Payload/
+          cd dist
+          zip -r -y KayaGo.ipa Payload
+
+      - name: Upload KayaGo.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KayaGo-iOS-IPA
+          path: ios/dist/KayaGo.ipa
+          retention-days: 30

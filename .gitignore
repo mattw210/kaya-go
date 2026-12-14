@@ -1,0 +1,6 @@
+# Build outputs & OS files
+ios/build/
+ios/dist/
+ios/*.xcodeproj/
+.DS_Store
+Thumbs.db
